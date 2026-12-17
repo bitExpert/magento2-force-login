@@ -17,6 +17,7 @@ able to browse the the website or the product catalog.
 * Whitelisting: Define url rules as pattern to define which pages guest visitors can visit without logging in first
 * Multistore-Support: Define if whitelist rules either apply globally or for specific stores
 * [Hyvä Themes](https://hyva.io) compatible
+* [Hyvä CMS](https://www.hyva.io/hyva-cms.html) compatible: the Liveview editor and its previews work without a customer login
 
 ## Requirements:
 * PHP 7.4 or PHP 8.1
@@ -150,6 +151,12 @@ Rule is based on [regular expression](https://en.wikipedia.org/wiki/Regular_expr
 
 #### RegEx-All Negation
 Based on the *RegEx-All* strategy, but negates the result. Helpful if only a few pages should be restricted.
+
+### Hyvä CMS
+When the `Hyva_CmsLiveviewEditor` module is enabled, the Liveview editor works without a whitelist rule: its endpoints
+(`/liveview-editor/...`, with optional store code) and page previews with a valid `liveview_preview` token are not redirected.
+The preview token is bound to the previewed entity, not to the path, so a valid preview query string also opens other
+pages for as long as the token is valid.
 
 ## Tests
 

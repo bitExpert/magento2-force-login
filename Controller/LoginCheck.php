@@ -76,6 +76,10 @@ class LoginCheck implements LoginCheckInterface
      * @var PasswordResetHelper
      */
     private $passwordResetHelper;
+    /**
+     * @var HyvaCmsLiveviewHelper
+     */
+    private $hyvaCmsLiveviewHelper;
 
     /**
      * Creates a new {@link \BitExpert\ForceCustomerLogin\Controller\LoginCheck}.
@@ -90,6 +94,7 @@ class LoginCheck implements LoginCheckInterface
      * @param ModuleCheck $moduleCheck
      * @param ResponseHttp $response
      * @param PasswordResetHelper $passwordResetHelper
+     * @param HyvaCmsLiveviewHelper $hyvaCmsLiveviewHelper
      */
     public function __construct(
         Context $context,
@@ -101,7 +106,8 @@ class LoginCheck implements LoginCheckInterface
         StrategyManager $strategyManager,
         ModuleCheck $moduleCheck,
         ResponseHttp $response,
-        PasswordResetHelper $passwordResetHelper
+        PasswordResetHelper $passwordResetHelper,
+        HyvaCmsLiveviewHelper $hyvaCmsLiveviewHelper
     ) {
         $this->customerSession = $customerSession;
         $this->session = $session;
@@ -112,6 +118,7 @@ class LoginCheck implements LoginCheckInterface
         $this->moduleCheck = $moduleCheck;
         $this->response = $response;
         $this->passwordResetHelper = $passwordResetHelper;
+        $this->hyvaCmsLiveviewHelper = $hyvaCmsLiveviewHelper;
         $this->request = $context->getRequest();
         $this->url = $context->getUrl();
     }
@@ -160,6 +167,11 @@ class LoginCheck implements LoginCheckInterface
 
         // Explicit behaviour for password reset creation
         if ($this->passwordResetHelper->processDirectCreatePasswordRequest($this->url, $this->request)) {
+            return false;
+        }
+
+        // Hyvä CMS Liveview editor and page previews
+        if ($this->hyvaCmsLiveviewHelper->isLiveviewRequest($path, $this->request)) {
             return false;
         }
 
