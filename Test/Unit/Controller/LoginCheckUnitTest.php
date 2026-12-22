@@ -13,6 +13,7 @@ namespace BitExpert\ForceCustomerLogin\Test\Unit\Controller;
 
 use BitExpert\ForceCustomerLogin\Api\Controller\LoginCheckInterface;
 use BitExpert\ForceCustomerLogin\Api\Repository\WhitelistRepositoryInterface;
+use BitExpert\ForceCustomerLogin\Controller\HyvaCmsLiveviewHelper;
 use BitExpert\ForceCustomerLogin\Controller\LoginCheck;
 use BitExpert\ForceCustomerLogin\Controller\ModuleCheck;
 use BitExpert\ForceCustomerLogin\Controller\PasswordResetHelper;
@@ -68,7 +69,8 @@ class LoginCheckUnitTest extends TestCase
             $this->getStrategyManager(),
             $this->getModuleCheck(),
             $this->getResponseHttp(),
-            $this->getPasswordResetHelper()
+            $this->getPasswordResetHelper(),
+            $this->getHyvaCmsLiveviewHelper()
         );
 
         // check if mandatory interfaces are implemented
@@ -233,6 +235,16 @@ class LoginCheckUnitTest extends TestCase
     }
 
     /**
+     * @return MockObject|HyvaCmsLiveviewHelper
+     */
+    private function getHyvaCmsLiveviewHelper()
+    {
+        return $this->getMockBuilder(HyvaCmsLiveviewHelper::class)
+            ->disableOriginalConstructor()
+            ->getMock();
+    }
+
+    /**
      * Run test with url equals target, so no redirecting is happening.
      *
      * @test
@@ -257,7 +269,8 @@ class LoginCheckUnitTest extends TestCase
             $this->getStrategyManager(),
             $moduleCheck,
             $this->getResponseHttp(),
-            $this->getPasswordResetHelper()
+            $this->getPasswordResetHelper(),
+            $this->getHyvaCmsLiveviewHelper()
         );
 
         $loginCheck->execute();
@@ -293,7 +306,8 @@ class LoginCheckUnitTest extends TestCase
             $this->getStrategyManager(),
             $moduleCheck,
             $this->getResponseHttp(),
-            $this->getPasswordResetHelper()
+            $this->getPasswordResetHelper(),
+            $this->getHyvaCmsLiveviewHelper()
         );
 
         $loginCheck->execute();
@@ -329,7 +343,8 @@ class LoginCheckUnitTest extends TestCase
             $this->getStrategyManager(),
             $moduleCheck,
             $this->getResponseHttp(),
-            $this->getPasswordResetHelper()
+            $this->getPasswordResetHelper(),
+            $this->getHyvaCmsLiveviewHelper()
         );
 
         $loginCheck->execute();
@@ -404,10 +419,77 @@ class LoginCheckUnitTest extends TestCase
             $strategyManager,
             $this->getModuleCheck(),
             $responseHttp,
-            $this->getPasswordResetHelper()
+            $this->getPasswordResetHelper(),
+            $this->getHyvaCmsLiveviewHelper()
         );
 
         $loginCheck->execute();
+    }
+
+    /**
+     * Run test with a Hyvä CMS Liveview request, so no redirecting is happening.
+     *
+     * @test
+     * @depends testConstructor
+     */
+    public function hyvaCmsLiveviewRequestSkipsMatchingWithoutRedirect()
+    {
+        $urlString = 'http://example.tld/en/liveview-editor/ajax/content';
+
+        // --- Scope Config
+        $scopeConfig = $this->getScopeConfig();
+        $scopeConfig->expects($this->once())
+            ->method('getValue')
+            ->willReturn('/customer/account/login');
+
+        // --- Context
+        $url = $this->getUrl();
+        $url->expects($this->once())
+            ->method('getCurrentUrl')
+            ->willReturn($urlString);
+
+        $request = $this->getRequest();
+
+        $context = $this->getContext();
+        $context->expects($this->once())
+            ->method('getUrl')
+            ->willReturn($url);
+        $context->expects($this->once())
+            ->method('getRequest')
+            ->willReturn($request);
+
+        // --- Response
+        $responseHttp = $this->getResponseHttp();
+        $responseHttp->expects($this->never())
+            ->method('setRedirect');
+
+        // --- Whitelist Entries
+        $whitelistRepository = $this->getWhitelistRepository();
+        $whitelistRepository->expects($this->never())
+            ->method('getCollection');
+
+        // --- Hyvä CMS Liveview
+        $hyvaCmsLiveviewHelper = $this->getHyvaCmsLiveviewHelper();
+        $hyvaCmsLiveviewHelper->expects($this->once())
+            ->method('isLiveviewRequest')
+            ->with('/en/liveview-editor/ajax/content', $request)
+            ->willReturn(true);
+
+        $loginCheck = new LoginCheck(
+            $context,
+            $this->getCustomerSession(),
+            $this->getSession(),
+            $this->getStoreManager(),
+            $scopeConfig,
+            $whitelistRepository,
+            $this->getStrategyManager(),
+            $this->getModuleCheck(),
+            $responseHttp,
+            $this->getPasswordResetHelper(),
+            $hyvaCmsLiveviewHelper
+        );
+
+        $this->assertFalse($loginCheck->execute());
     }
 
     /**
@@ -506,7 +588,8 @@ class LoginCheckUnitTest extends TestCase
             $strategyManager,
             $this->getModuleCheck(),
             $responseHttp,
-            $this->getPasswordResetHelper()
+            $this->getPasswordResetHelper(),
+            $this->getHyvaCmsLiveviewHelper()
         );
 
         $loginCheck->execute();
@@ -643,7 +726,8 @@ class LoginCheckUnitTest extends TestCase
             $strategyManager,
             $this->getModuleCheck(),
             $responseHttp,
-            $this->getPasswordResetHelper()
+            $this->getPasswordResetHelper(),
+            $this->getHyvaCmsLiveviewHelper()
         );
 
         $loginCheck->execute();
@@ -786,7 +870,8 @@ class LoginCheckUnitTest extends TestCase
             $strategyManager,
             $this->getModuleCheck(),
             $responseHttp,
-            $this->getPasswordResetHelper()
+            $this->getPasswordResetHelper(),
+            $this->getHyvaCmsLiveviewHelper()
         );
 
         $loginCheck->execute();
@@ -923,7 +1008,8 @@ class LoginCheckUnitTest extends TestCase
             $strategyManager,
             $this->getModuleCheck(),
             $responseHttp,
-            $this->getPasswordResetHelper()
+            $this->getPasswordResetHelper(),
+            $this->getHyvaCmsLiveviewHelper()
         );
 
         $loginCheck->execute();
@@ -1063,7 +1149,8 @@ class LoginCheckUnitTest extends TestCase
             $strategyManager,
             $this->getModuleCheck(),
             $responseHttp,
-            $this->getPasswordResetHelper()
+            $this->getPasswordResetHelper(),
+            $this->getHyvaCmsLiveviewHelper()
         );
 
         $loginCheck->execute();
@@ -1202,7 +1289,8 @@ class LoginCheckUnitTest extends TestCase
             $strategyManager,
             $this->getModuleCheck(),
             $responseHttp,
-            $this->getPasswordResetHelper()
+            $this->getPasswordResetHelper(),
+            $this->getHyvaCmsLiveviewHelper()
         );
 
         $loginCheck->execute();
@@ -1343,7 +1431,8 @@ class LoginCheckUnitTest extends TestCase
             $strategyManager,
             $this->getModuleCheck(),
             $responseHttp,
-            $this->getPasswordResetHelper()
+            $this->getPasswordResetHelper(),
+            $this->getHyvaCmsLiveviewHelper()
         );
 
         $loginCheck->execute();
